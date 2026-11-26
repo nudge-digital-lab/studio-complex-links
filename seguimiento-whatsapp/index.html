@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Seguimiento por WhatsApp · Studio Complex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: columna de lectura con la secuencia como línea de tiempo; cada paso muestra el mensaje tal como lo ve el cliente en el celular */
+html,body{margin:0}
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#dde2df;
+  --accent:#0f766e; --accent-soft:#d9efec;
+  --chat-bg:#e9e3d8; --bubble-in:#ffffff; --bubble-out:#d6f5d0; --bubble-fg:#1d2321; --tick:#3a8dde;
+  --warn:#9a5b00; --warn-soft:#fbeed7;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Manrope", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121615; --surface:#1a201e; --fg:#e7ecea; --muted:#9aa5a1; --line:#2b3331;
+  --accent:#4fc1b4; --accent-soft:#163a36;
+  --chat-bg:#0e1714; --bubble-in:#202c33; --bubble-out:#144d37; --bubble-fg:#e9edef; --tick:#53bdeb;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121615; --surface:#1a201e; --fg:#e7ecea; --muted:#9aa5a1; --line:#2b3331;
+  --accent:#4fc1b4; --accent-soft:#163a36;
+  --chat-bg:#0e1714; --bubble-in:#202c33; --bubble-out:#144d37; --bubble-fg:#e9edef; --tick:#53bdeb;
+  --warn:#f0b35a; --warn-soft:#3a2c14; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,2.9rem)}
+h2{font-size:1.6rem}
+h3{font-size:1.15rem}
+p{margin:0;max-width:65ch}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+header{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:1.1rem;color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.how div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.how b{font-family:var(--display);font-size:1.05rem}
+.how span{color:var(--muted);font-size:.95rem}
+section{display:flex;flex-direction:column;gap:20px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:28px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:start;padding-left:28px;position:relative}
+.step::before{content:"";position:absolute;left:8px;top:6px;bottom:-34px;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.dot{position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.step.end .dot{background:var(--muted)}
+.info{display:flex;flex-direction:column;gap:8px;min-width:0}
+.when{font-family:var(--display);font-size:1.25rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.tag.paid{background:var(--warn-soft);color:var(--warn)}
+.info p{color:var(--muted);font-size:.95rem}
+.phone{background:var(--chat-bg);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);min-width:0}
+.phone .top{font-size:.75rem;color:var(--muted);text-align:center;margin-bottom:2px}
+.b{max-width:88%;padding:8px 10px 18px;border-radius:10px;font-size:.92rem;line-height:1.45;position:relative;color:var(--bubble-fg);box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.b.in{background:var(--bubble-in);align-self:flex-start;border-top-left-radius:2px}
+.b.out{background:var(--bubble-out);align-self:flex-end;border-top-right-radius:2px}
+.b small{position:absolute;right:8px;bottom:3px;font-size:.68rem;opacity:.65}
+.b.out small::after{content:" ✓✓";color:var(--tick);opacity:1}
+.b .v{background:rgba(15,118,110,.14);border-radius:4px;padding:0 3px}
+.btns{display:flex;gap:6px;align-self:flex-end;max-width:88%;width:100%}
+.btns span{flex:1;text-align:center;background:var(--bubble-out);color:var(--tick);font-size:.85rem;font-weight:600;padding:7px;border-radius:8px}
+.note{font-size:.85rem;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.rules li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.95rem}
+.rules b{display:block;margin-bottom:2px}
+.states{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.state{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.9rem}
+.state.go{border-color:var(--accent);color:var(--accent)}
+.arrow{color:var(--muted)}
+.lost{font-size:.9rem;color:var(--muted)}
+.report{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:none}
+td.n{text-align:right}
+.ex{font-size:.8rem;color:var(--muted)}
+.next{background:var(--accent-soft);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.next ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+@media (max-width:720px){.step{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Studio Complex · Propuesta comercial</span>
+    <h1>Seguimiento por WhatsApp</h1>
+    <p class="lead">Cómo vamos a responder y seguir cada consulta que entra por los anuncios, para que ninguna se enfríe y sepamos qué anuncio trae clientes de verdad.</p>
+    <div class="how">
+      <div><b>Un número solo de Studio Complex</b><span>Separado de los WhatsApp personales. Los clientes y el historial quedan en la empresa.</span></div>
+      <div><b>Todo queda registrado</b><span>Cada chat entra al CRM con el anuncio del que vino y su próxima acción.</span></div>
+      <div><b>A Seba le llega lo calificado</b><span>Con el rubro, lo que necesita y el presupuesto armado, listo para cerrar.</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>La secuencia, mensaje por mensaje</h2>
+    <p class="note">Así lo ve el cliente en su celular. Lo resaltado se completa con los datos de cada persona. Los nombres son de ejemplo.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="info">
+          <span class="when">Cuando escribe</span>
+          <div class="tags"><span class="tag">Dentro de la primera hora</span><span class="tag">Gratis</span></div>
+          <p>Primera respuesta. Pregunta el rubro y la necesidad y muestra el piso de precio, así filtra al que solo pregunta cuánto sale.</p>
+        </div>
+        <div class="phone" aria-label="Ejemplo de chat: primera respuesta">
+          <span class="top">Hoy</span>
+          <div class="b in">Hola, vi el anuncio. ¿Hacen páginas web?<small>10:42</small></div>
+          <div class="b out">¡Hola! Gracias por escribirnos, soy del equipo de Studio Complex. Para orientarte bien: ¿a qué se dedica tu empresa y qué necesitás resolver (web, tienda, publicidad o automatizar algo)? Los proyectos arrancan en $300.000 y el valor final lo definimos según lo que necesites.<small>10:48</small></div>
+        </div>
+      </li>
+      <li class="step">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="info">
+          <span class="when">A las 24 horas</span>
+          <div class="tags"><span class="tag">Solo si no contestó</span><span class="tag">Gratis</span></div>
+          <p>Un recordatorio corto. Sigue siendo texto libre porque estamos dentro de las 72 horas que da WhatsApp a quien escribe desde un anuncio.</p>
+        </div>
+        <div class="phone" aria-label="Ejemplo de chat: recordatorio">
+          <span class="top">Ayer</span>
+          <div class="b out">¿Pudiste ver lo que te escribimos? Si nos contás el rubro y qué necesitás, te pasamos una idea concreta y el valor sin compromiso.<small>11:05</small></div>
+        </div>
+      </li>
+      <li class="step">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="info">
+          <span class="when">A los 3 días</span>
+          <div class="tags"><span class="tag">Solo si no contestó</span><span class="tag paid">Plantilla aprobada por Meta</span></div>
+          <p>Un caso parecido al suyo y la invitación a una reunión corta. Pasada la ventana, WhatsApp solo deja escribir con plantillas aprobadas; cada envío cuesta unos centavos de dólar.</p>
+        </div>
+        <div class="phone" aria-label="Ejemplo de chat: plantilla con un caso">
+          <span class="top">Lunes</span>
+          <div class="b out">Hola <span class="v">Martín</span>, te comparto cómo resolvimos algo parecido para <span class="v">una concesionaria de Zona Norte</span>: <span class="v">una app para que los vendedores respondan cada consulta en el día y nada quede sin seguimiento</span>. Si te sirve, lo vemos para tu caso en una reunión corta de 30 minutos. ¿Te queda bien esta semana?<small>10:00</small></div>
+        </div>
+      </li>
+      <li class="step">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="info">
+          <span class="when">A los 7 días</span>
+          <div class="tags"><span class="tag">Último mensaje</span><span class="tag paid">Plantilla aprobada por Meta</span></div>
+          <p>Un cierre amable con dos botones, para que responder le cueste un toque.</p>
+        </div>
+        <div class="phone" aria-label="Ejemplo de chat: cierre amable">
+          <span class="top">Jueves</span>
+          <div class="b out">Hola <span class="v">Martín</span>, no quiero llenarte de mensajes. ¿Lo dejamos para más adelante o preferís que te mande una propuesta con lo que hablamos?<small>10:00</small></div>
+          <div class="btns"><span>Más adelante</span><span>Propuesta</span></div>
+        </div>
+      </li>
+      <li class="step end">
+        <span class="dot" aria-hidden="true"></span>
+        <div class="info">
+          <span class="when">Sin respuesta</span>
+          <p>Queda en el CRM como «perdido: sin respuesta» y no se le escribe más. Si vuelve a escribir más adelante, arranca de nuevo.</p>
+        </div>
+        <div></div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Reglas para no molestar</h2>
+    <ul class="rules">
+      <li><b>Se corta apenas contesta</b>Cualquier respuesta frena los mensajes automáticos y sigue una persona.</li>
+      <li><b>«No me interesa» es baja</b>Se marca y no se le escribe nunca más. Insistir hace que bloqueen el número.</li>
+      <li><b>Máximo tres seguimientos</b>Recordatorio, caso y cierre. Nada más.</li>
+      <li><b>Solo en horario</b>Lunes a viernes de 9 a 19 y sábados de 10 a 13. Nunca de noche, domingos ni feriados.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Qué pasa con cada consulta</h2>
+    <div class="states">
+      <span class="state">Nueva</span><span class="arrow">→</span>
+      <span class="state">Respondida</span><span class="arrow">→</span>
+      <span class="state go">Calificada · pasa a Seba</span><span class="arrow">→</span>
+      <span class="state">Presupuesto enviado</span><span class="arrow">→</span>
+      <span class="state go">Ganada</span>
+    </div>
+    <p class="lost">Las que no avanzan quedan como perdidas, con el motivo: sin respuesta, solo preguntaba precio, no es para nosotros o mensaje basura.</p>
+  </section>
+
+  <section>
+    <h2>Resumen de todos los lunes en #marketing</h2>
+    <p class="note">Así sabemos qué anuncio vende y en cuál conviene poner la plata. Los números de la tabla son de ejemplo.</p>
+    <div class="report">
+      <table>
+        <thead><tr><th>Anuncio</th><th class="n">Chats</th><th class="n">Reales</th><th class="n">Presupuestos</th><th class="n">Ventas</th><th class="n">Costo por chat real</th></tr></thead>
+        <tbody>
+          <tr><td>Video concesionarias</td><td class="n">8</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td class="n">$3.470</td></tr>
+          <tr><td>Imagen ChatGPT</td><td class="n">4</td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n">$3.430</td></tr>
+          <tr><td>Checklist sistemas</td><td class="n">3</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">$6.110</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="ex">Ejemplo ilustrativo.</span>
+  </section>
+
+  <div class="next">
+    <h3>Para arrancar</h3>
+    <ol>
+      <li>Una línea solo para Studio Complex, que pueda recibir el código de WhatsApp una vez.</li>
+      <li>La lista de los chats de los anuncios de estas semanas, con cómo quedó cada uno, para cargarlos y seguirlos.</li>
+      <li>El OK a estos textos, para mandar las dos plantillas a aprobar a Meta (tarda uno o dos días).</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
